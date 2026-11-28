@@ -52,3 +52,16 @@
     gap: 14px;
   }
 }
+
+#device-calendars {
+  align-items: center;
+}
+#device-calendars .shot {
+  width: 100%;
+  max-width: 300px;
+  justify-self: center;
+}
+#device-calendars .shot > span {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
