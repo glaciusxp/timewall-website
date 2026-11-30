@@ -71,9 +71,9 @@ def render(OUT):
   widget_items = [
    ('clock', 408, 228, T('Orologio', 'Clock'),
     T('Ora e data al centro, con formato e font configurabili.', 'Centred time and date, with configurable formats and font.')),
-   ('whats_next', 444, 232, 'What’s next',
+   ('whats_next', 492, 303, 'What’s next',
     T('Mostra l’appuntamento in corso o il prossimo di oggi. Indica quando inizierà o quando finirà.', 'See the current appointment or the next one today, with its start or end time.')),
-   ('agenda', 444, 380, 'Agenda',
+   ('agenda', 474, 279, 'Agenda',
     T('Consulta gli appuntamenti di oggi e dei prossimi giorni.', 'Browse today’s appointments and upcoming events.')),
    ('weather', 408, 256, T('Meteo', 'Weather'),
     T('Temperatura e condizioni della località impostata nella Dashboard. I dettagli si adattano allo spazio disponibile.',
