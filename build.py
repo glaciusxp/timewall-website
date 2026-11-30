@@ -6,6 +6,24 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / 'dist'
 
+def webp_size(path):
+ with path.open('rb') as image:
+  header=image.read(30)
+ if len(header) >= 25 and header[:4] == b'RIFF' and header[8:12] == b'WEBP':
+  chunk=header[12:16]
+  if chunk == b'VP8L' and header[20] == 0x2f:
+   dimensions=int.from_bytes(header[21:25],'little')
+   return (dimensions & 0x3fff)+1, ((dimensions >> 14) & 0x3fff)+1
+  if len(header) == 30:
+   if chunk == b'VP8X':
+    return tuple(int.from_bytes(header[i:i+3],'little')+1 for i in (24,27))
+   if chunk == b'VP8 ' and header[23:26] == b'\x9d\x01\x2a':
+    width,height=(int.from_bytes(header[i:i+2],'little') & 0x3fff for i in (26,28))
+    if width and height:
+     return width,height
+ raise ValueError(f'Invalid WebP screenshot: {path.name}')
+
+
 def render(OUT):
  AS = OUT / 'assets'
  release = json.loads((ROOT / 'release.json').read_text(encoding='utf-8'))
@@ -40,23 +58,19 @@ def render(OUT):
   d=OUT/lang;d.mkdir(exist_ok=True)
   def link(p):return p+'.html'
   def pic(file,alt,cls='',lazy=True):
-   with (OUT/'assets'/file).open('rb') as image:
-    header=image.read(24)
-   if len(header)!=24 or header[:8]!=b'\x89PNG\r\n\x1a\n' or header[12:16]!=b'IHDR':
-    raise ValueError(f'Invalid screenshot PNG: {file}')
-   width,height=(int.from_bytes(header[i:i+4],'big') for i in (16,20))
+   width,height=webp_size(AS/file)
    return f'<img class="{cls}" src="../assets/{file}" alt="{esc(alt)}" width="{width}" height="{height}" '+('loading="lazy" ' if lazy else 'fetchpriority="high" ') + '>'
   def screen(file,alt):
    return f'<a class="shot" href="../assets/{file}" data-lightbox>{pic(file,alt)}<span>{esc(alt)}<span class="zoom">{T("Ingrandisci","Enlarge")}</span></span></a>'
   def cta():return f'<section class="cta"><div><h2>{T("Fai spazio alla tua giornata.","Make room for your day.")}</h2></div><a class="button" href="download.html">{T("Scarica TimeWall","Download TimeWall")}</a></section>'
-  hero_file=f'dashboard-landscape-{lang}.png'
-  portrait_shot=screen(f'dashboard-portrait-{lang}.png',T('Dashboard in verticale','Portrait dashboard'))
-  expanded_shot=screen(f'weather-expanded-{lang}.png',T('Meteo espanso in verticale','Expanded weather in portrait'))
-  first_calendar_shot=screen(f'first-calendar-{lang}.png',T('Il pulsante Aggiungi calendario nella dashboard','The Add Calendar button on the dashboard'))
-  calendar_form_shot=screen(f'calendar-form-{lang}.png',T('Il modulo per aggiungere il primo calendario','The form for adding your first calendar'))
-  backup_shot=screen(f'backup-restore-{lang}.png',T('Impostazioni di backup e ripristino','Backup and restore settings'))
+  hero_file=f'dashboard-landscape-{lang}.webp'
+  portrait_shot=screen(f'dashboard-portrait-{lang}.webp',T('Dashboard in verticale','Portrait dashboard'))
+  expanded_shot=screen(f'weather-expanded-{lang}.webp',T('Meteo espanso in verticale','Expanded weather in portrait'))
+  first_calendar_shot=screen(f'first-calendar-{lang}.webp',T('Il pulsante Aggiungi calendario nella dashboard','The Add Calendar button on the dashboard'))
+  calendar_form_shot=screen(f'calendar-form-{lang}.webp',T('Il modulo per aggiungere il primo calendario','The form for adding your first calendar'))
+  backup_shot=screen(f'backup-restore-{lang}.webp',T('Impostazioni di backup e ripristino','Backup and restore settings'))
   has_device_calendars = release['build'] >= 114
-  device_shot = screen(f'device-calendar-{lang}.png', T('Selezione di un calendario del dispositivo', 'Choosing a device calendar')) if has_device_calendars else ''
+  device_shot = screen(f'device-calendar-{lang}.webp', T('Selezione di un calendario del dispositivo', 'Choosing a device calendar')) if has_device_calendars else ''
   calendar_intro = f'''<section class="section split" id="device-calendars"><div class="prose">
   <h2>{T('I tuoi calendari sono già lì', 'Your calendars are already there')}</h2>
   <p>{T('Tocca <strong>+ Aggiungi calendario</strong>, consenti a TimeWall di leggere i calendari e scegli quello che vuoi vedere. Puoi usare anche i calendari degli account già sincronizzati con Android.', 'Tap <strong>+ Add Calendar</strong>, allow TimeWall to read your calendars and choose the one you want to see. Calendars from accounts already synced with Android are available too.')}</p>
@@ -69,21 +83,21 @@ def render(OUT):
    '<p class="fine">This page includes features from the test version. See <a href="download.html">Downloads</a> for the features in the public APK.</p>'
   )
   widget_items = [
-   ('clock', 408, 228, T('Orologio', 'Clock'),
+   ('clock', T('Orologio', 'Clock'),
     T('Ora e data al centro, con formato e font configurabili.', 'Centred time and date, with configurable formats and font.')),
-   ('whats_next', 492, 303, 'What’s next',
+   ('whats_next', 'What’s next',
     T('Mostra gli eventi in corso, inclusi quelli di tutta la giornata, e il prossimo di oggi. Scorri per vederli tutti.', 'See ongoing events, including all-day events, and the next event today. Scroll to see them all.')),
-   ('agenda', 474, 279, 'Agenda',
+   ('agenda', 'Agenda',
     T('Consulta gli appuntamenti di oggi e dei prossimi giorni.', 'Browse today’s appointments and upcoming events.')),
-   ('weather', 408, 256, T('Meteo', 'Weather'),
+   ('weather', T('Meteo', 'Weather'),
     T('Temperatura e condizioni della località impostata nella Dashboard. I dettagli si adattano allo spazio disponibile.',
       'Temperature and conditions for the location set in the dashboard. The detail adapts to the space available.')),
   ]
   widget_cards = ''.join(
    f'<article class="feature widget-preview"><h3>{title}</h3>'
-   f'<img src="../assets/{key}_widget_preview.png" alt="" width="{width}" height="{height}" loading="lazy">'
+   +pic(f'{key}_widget_preview.webp','')+
    f'<p>{description}</p></article>'
-   for key, width, height, title, description in widget_items
+   for key, title, description in widget_items
   )
   widgets = f"""<section class="section" id="widgets" aria-labelledby="widgets-title">
   <div class="section-heading">

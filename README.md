@@ -10,6 +10,12 @@ Sito statico in italiano e inglese, tema Ardesia e Azzurro. HTML, CSS e JavaScri
 - `content/it.xml`, `content/en.xml`: testi privacy e crediti derivati dalle risorse della release Android verificata.
 - `release.json`: versione e numero build.
 
+## Immagini del sito
+
+- Converti ogni nuova immagine raster destinata al sito in WebP senza perdita prima di aggiungerla a `public/assets/`. La regola vale anche per screenshot e anteprime dei widget.
+- Valuta la compressione con perdita caso per caso. Prima di adottarla, confronta la resa con l’originale alla dimensione di visualizzazione e misura il risparmio.
+- Quando sostituisci uno screenshot, aggiorna i riferimenti nel generatore e verifica che entrambe le lingue mostrino la nuova immagine.
+
 ## Rigenerazione
 
 Richiede Python 3, senza pacchetti aggiuntivi:
