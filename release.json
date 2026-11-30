@@ -1,6 +1,6 @@
 {
-  "version": "1.0.beta-4",
-  "build": 117,
+  "version": "1.0.beta-5",
+  "build": 118,
   "apk_source": "public/downloads/TimeWall-Dashboard.apk",
   "release_date": "2026-11-30"
 }
